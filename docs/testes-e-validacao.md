@@ -36,3 +36,19 @@ Ambiente: Windows 11, Node 26.12, preview local `npm run preview -- --host 127.0
 - Impressão física em impressora (só PDFs do Chromium e prévia).
 - Safari/Firefox e dispositivos reais; tablet/celular cobertos apenas pela auditoria automática de layout.
 - Lighthouse/Core Web Vitals de campo (há workflow próprio no GitHub Actions).
+
+---
+
+## Rodada 2 — Legibilidade das placas (28/11/2026)
+
+| Verificação | Antes | Depois |
+| --- | --- | --- |
+| `npm run qa:placas` (todos os modelos × A4, A4×4, A4×8, A4×2, App, A5, A3; preço, produto e cabeçalho) | 19 reprovações em 1.486 medições + preço com milhar cortado em todos os modelos | **0 em 1.476** |
+| `npm run verify` (inclui asserção do milhar) | — | Passa |
+| `qa-interactions` | 33/33 | **33/33** |
+| `qa-release-print-import` (PDFs reais) | 18/18 | **18/18** |
+| `qa-design-guidelines` | 0 falhas | **0 falhas** |
+
+Capturas conferidas: Preço explosivo (5,99 e 1.234,99), Branco impacto, Fim de semana (A4 e A4×4), Economia A4×8, Clássico 1.234,99.
+
+Não verificado: impressão física; o anel decorativo do Economia em A4×8 ainda encosta no texto (passa na medição graças ao contorno, mas pode ser refinado).

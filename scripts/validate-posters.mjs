@@ -29,6 +29,9 @@ const samples = [
   expect(oleo.at(-1) === 'OFERTAMATICA - 2 L', 'Gramatura deve seguir a marca sem complemento: ' + oleo.join('|'))
   const kg = linesOf({ id: 'k', description: 'PÃO FRANCÊS', subdescription: '', complement: '', unit: 'KG', price: '10,90' })
   expect(kg.join('|') === 'PÃO FRANCÊS|KG', 'Só com descrição a gramatura mantém linha própria: ' + kg.join('|'))
+  // Preço com milhar: medido inteiro ("1.234") e com centavos "99", como é desenhado.
+  const tv = createPosterLayouts([{ id: 't', description: 'TELEVISOR', subdescription: '', complement: '', unit: '', price: '1.234,99' }], template, a4, estimateTextMeasure).t.price
+  expect(tv.integer === '1.234' && tv.decimal === '99', `Milhar dividido errado: ${tv.integer}|${tv.decimal}`)
 }
 
 // Garante que os dois modelos destinados à impressão tradicional permaneçam destacados.

@@ -93,6 +93,7 @@ As skills em `.agents/skills/` são orientações de agentes de desenvolvimento,
 - `ofertamatica-prototype`: explorar wireframes/protótipos isolados antes de alterar a aplicação.
 - `ofertamatica-impeccable`: aplicar o detector oficial Impeccable no código e revisar achados sem alterar a identidade.
 - `ofertamatica-ui-verification`: verificar o fluxo real no navegador, capturas e impressão com os testes Playwright existentes.
+- `ofertamatica-placas-legiveis`: regras de mercado/lei para placas e medição de legibilidade real de todos os modelos (`scripts/qa-poster-legibility.mjs`).
 - `ui-review` (design.how): revisão visual baseada em evidência; requer renderização, não apenas leitura de JSX.
 - `accessibility` (web-quality-skills): checklist WCAG 2.2 e padrões de navegação por teclado.
 - `html-wireframe` (effective-html): protótipos estruturais isolados e acionados somente sob demanda.

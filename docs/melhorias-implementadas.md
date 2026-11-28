@@ -50,3 +50,26 @@ A linha unida usa a escala normal de complemento e continua sujeita ao ajuste au
 - `scripts/validate-posters.mjs`
 - `scripts/qa-release-print-import.mjs`
 - `docs/auditoria-completa.md`, `docs/melhorias-implementadas.md`, `docs/testes-e-validacao.md` (novos)
+
+---
+
+# Rodada 2 — Legibilidade das placas (28/11/2026)
+
+Base: pesquisa de mercado e legislação registrada na skill [`.agents/skills/ofertamatica-placas-legiveis`](../.agents/skills/ofertamatica-placas-legiveis/SKILL.md) e uma auditoria por pixels de **todos os modelos do editor × 7 formatos** (`npm run qa:placas`).
+
+## Como foi medido
+
+`scripts/qa-poster-legibility.mjs` aplica cada modelo no editor real, renderiza a folha em mídia de impressão e compara, para preço, linhas do produto e cabeçalho, três renders (normal / texto transparente / texto marcador). Assim mede o contraste do texto com o que está **realmente atrás** (estrela, selo, anel), não só a cor do preset; também reprova texto cortado na horizontal.
+
+## Correções
+
+| Problema | Onde | Correção |
+| --- | --- | --- |
+| **Preço com milhar cortado em todos os modelos** ("1.234,99": motor media "1" + "234", desenho fazia "R$ 1." pequeno + "234" + "99"; "R$" e último "9" saíam do cartaz) | `poster-engine/priceParts.js` (novo), `layoutPlan.js`, `PriceValue.jsx`, `AppPosterCard.jsx` | Uma única função divide o preço para medida e desenho; inteiro "1.234" fica junto e o cálculo de tamanho bate com a impressão |
+| Black Friday · Preço explosivo: "R$" preto caindo fora da estrela (fundo preto) e selo "IMPERDÍVEL!" atrás do produto (imagem enviada) | `black-friday-models.css` (`bf-estouro`) | Contorno amarelo no preço, estrela maior, selo pendurado no cabeçalho |
+| Black Friday branco impacto: preço branco vazando da explosão para o papel branco | `bf-eco-impacto` | Contorno preto no preço e explosão maior |
+| Fim de semana / Queima: cabeçalho com reticências ("SÓ ESTE FIM DE SEM…") e acento cortado | `PosterCard.jsx`, `styles.css` | Fonte do cabeçalho limitada pela quantidade de letras (só encolhe textos longos) e folga para acentos |
+| Economia (moldura oval) em A4×8/A4×2: anel amarelo cruzando o texto | `styles.css` (`.poster-frame-oval`) | Anel com espessura proporcional e maior; contorno do texto na cor do cabeçalho |
+| Link "Pular para o conteúdo" podia sair sobre a folha impressa quando focado | `styles/home.css` | Oculto em `@media print` |
+
+Regressão: `validate-posters.mjs` passou a verificar o milhar ("1.234" | "99"); `npm run qa:placas` mede todos os modelos.

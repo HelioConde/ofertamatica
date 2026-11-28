@@ -2,6 +2,7 @@ import { withPhotoLayout } from './productPhotoLayout.js'
 import { getPosterGeometry } from './formatGeometry.js'
 import { effectiveMax, fitSingleLine, lineHeightMm } from './textFit.js'
 import { estimateTextMeasure } from './textMeasure.js'
+import { splitPriceText } from './priceParts.js'
 
 const CONTENT_FIELDS = ['description', 'subdescription', 'complement', 'unit']
 const GROWTH_FIELDS = ['description', 'subdescription']
@@ -274,8 +275,11 @@ function createPrice(product, template, priceBox, measure) {
   const verticalSafetyMm = 0.35
   const availableWidthMm = Math.max(style.fontMin, priceBox.width - (strokeMm * 2))
   const availableHeightMm = Math.max(style.fontMin, priceBox.height - ((strokeMm + verticalSafetyMm) * 2))
-  const [integer = '', decimal = ''] = text.split(/[,\.]/)
-  const separator = text.includes(',') ? ',' : (text.includes('.') ? '.' : '')
+  // Mesma divisão do desenho (PriceValue): "1.234,99" → inteiro "1.234", centavos "99".
+  const parts = splitPriceText(text)
+  const integer = parts.major || text
+  const decimal = parts.cents
+  const separator = parts.separator
   const priceStyle = {
     ...style,
     fontMax: Math.max(

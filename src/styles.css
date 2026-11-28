@@ -3932,6 +3932,9 @@ textarea:focus-visible {
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* Folga para acentos (SÓ, PROMOÇÃO) sem mover o texto: o recorte inclui o padding. */
+  padding-block: .16em;
+  margin-block: -.16em;
 }
 
 .poster-sheet[data-poster-format="A4X2_CIMA_BAIXO"] .ofertamatica-offer-ribbon,
@@ -6859,10 +6862,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   content: "";
   position: absolute;
   right: 3%;
-  top: 18%;
+  top: 8%;
   width: 62%;
-  height: 58%;
-  border: 1.4mm solid #fff200;
+  height: 76%;
+  /* Espessura proporcional: 1,4 mm fixos cruzavam o texto em A4x8/A4x2. */
+  border: clamp(.45mm, .9cqi, 1.4mm) solid #fff200;
   border-radius: 50%;
   pointer-events: none;
 }
@@ -6871,6 +6875,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   position: relative;
   z-index: 2;
   transform: scaleX(.96);
+  /* Contorno na cor do cabeçalho separa as letras do anel amarelo. */
+  text-shadow: .05em 0 var(--poster-header-color, #c80016), -.05em 0 var(--poster-header-color, #c80016),
+    0 .05em var(--poster-header-color, #c80016), 0 -.05em var(--poster-header-color, #c80016);
 }
 .poster-frame-oval .ofertamatica-inner-frame,
 .poster-frame-oval .ofertamatica-app-frame {

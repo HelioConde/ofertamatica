@@ -1,4 +1,5 @@
 import PriceValue from './PriceValue'
+import { splitPriceText } from '../../poster-engine/priceParts'
 import { POSTER_DESCRIPTION_FONT } from '../../config/posterTypography.js'
 
 // Evita a antiga troca automática para Impact em MAÇÃ, PÃO e AÇAÍ.
@@ -25,8 +26,10 @@ function scaleForContent(field, text, scale = 1) {
     return scale * Math.max(0.46, Math.min(1, 25 / longest, 4 / Math.max(lines.length, 1)))
   }
   if (field === 'appPrice' || field === 'appRegularPrice') {
-    const integer = value.replace(/^R\$\s*/i, '').split(/[,.]/)[0].replace(/\D/g, '')
-    return scale * Math.max(0.58, Math.min(1, 3.2 / Math.max(integer.length, 1)))
+    // Conta o ponto de milhar como largura: "1.234" ocupa ~4,4 dígitos.
+    const major = splitPriceText(value).major || value.replace(/\D/g, '')
+    const width = major.replace(/\D/g, '').length + (major.split('.').length - 1) * 0.4
+    return scale * Math.max(0.42, Math.min(1, 3.2 / Math.max(width, 1)))
   }
   return scale
 }
