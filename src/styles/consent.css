@@ -18,6 +18,7 @@
 .cookie-minimize:hover{background:#e8f0fc}
 .cookie-banner p{font-size:12px;line-height:1.45;margin:0 0 5px;color:#405774}
 .cookie-banner a,.cookie-dialog a{color:#1558c3;text-decoration:underline;text-underline-offset:2px;font-weight:700;font-size:12px}
+.cookie-banner-content > a{display:inline-flex;align-items:center;min-height:24px}
 .cookie-banner-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px}
 .cookie-action{min-height:40px;cursor:pointer;border-radius:9px;padding:8px 9px;border:1px solid #9cb9e3;font-weight:800;font-size:12px;line-height:1.2}
 .cookie-primary{background:#1265e9;color:#fff;border-color:#1265e9}

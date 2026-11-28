@@ -215,14 +215,20 @@ function createContentLines(product, template, contentBox, measure) {
     width: copyWidth,
   }
 
+  // Gramatura acompanha a última linha secundária: "LONG NECK - 300ML", "OFERTAMATICA - 2 L".
+  // Só com a descrição, a gramatura mantém linha própria para não encolher o nome do produto.
+  const unitHost = product.unit ? ['complement', 'subdescription'].find((field) => product[field]) : null
   const sourceLines = CONTENT_FIELDS
-    .filter((field) => product[field])
-    .map((field) => ({
-      field,
-      text: product[field],
-      style: styleForContentField(field, product[field], product, template.textStyles[field]),
-      maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
-    }))
+    .filter((field) => product[field] && !(unitHost && field === 'unit'))
+    .map((field) => {
+      const text = field === unitHost ? `${product[field]} - ${product.unit}` : product[field]
+      return {
+        field,
+        text,
+        style: styleForContentField(field, text, product, template.textStyles[field]),
+        maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
+      }
+    })
 
   // Primeiro encontra o maior tamanho configurado que cabe por largura.
   let fittedLines = sourceLines.map((line) => (

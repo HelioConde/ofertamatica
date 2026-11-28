@@ -18,6 +18,19 @@ const samples = [
   { id: 'longo', description: 'BISCOITO RECHEADO', subdescription: 'CHOCOLATE TRADICIONAL', complement: 'PACOTE ECONÔMICO', unit: '350G', price: '12,99' },
 ]
 
+// Gramatura na mesma linha do último texto secundário ("LONG NECK - 300ML", "OFERTAMATICA - 2 L").
+{
+  const a4 = POSTER_FORMATS.A4
+  const template = getDefaultTemplateForFormat(a4)
+  const linesOf = (product) => createPosterLayouts([product], template, a4, estimateTextMeasure)[product.id].content.lines.map((line) => line.text)
+  const cerveja = linesOf({ id: 'c', description: 'CERVEJA', subdescription: 'HEINEKEN', complement: 'LONG NECK', unit: '300ML', price: '5,99' })
+  expect(cerveja.join('|') === 'CERVEJA|HEINEKEN|LONG NECK - 300ML', 'Gramatura deve seguir o complemento: ' + cerveja.join('|'))
+  const oleo = linesOf({ id: 'o', description: 'ÓLEO DE SOJA', subdescription: 'OFERTAMATICA', complement: '', unit: '2 L', price: '15,80' })
+  expect(oleo.at(-1) === 'OFERTAMATICA - 2 L', 'Gramatura deve seguir a marca sem complemento: ' + oleo.join('|'))
+  const kg = linesOf({ id: 'k', description: 'PÃO FRANCÊS', subdescription: '', complement: '', unit: 'KG', price: '10,90' })
+  expect(kg.join('|') === 'PÃO FRANCÊS|KG', 'Só com descrição a gramatura mantém linha própria: ' + kg.join('|'))
+}
+
 // Garante que os dois modelos destinados à impressão tradicional permaneçam destacados.
 const firstModels = POSTER_MODEL_PRESETS.slice(0, 2).map((item) => item.id)
 expect(firstModels[0] === 'preimpresso', 'Papel pré-impresso deve permanecer como primeiro modelo')
