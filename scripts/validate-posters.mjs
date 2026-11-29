@@ -121,6 +121,29 @@ expect(normalizeBackgroundSheetCount(0) === 1, 'A impressão de fundos requer ao
 expect(normalizeBackgroundSheetCount(1000) === MAX_BACKGROUND_SHEETS, 'Limite máximo de folhas não respeitado')
 expect(normalizeBackgroundSheetCount('3') === 3, 'Quantidade válida de folhas alterada')
 
+// Chamadas promocionais: faixa reservada pelo motor, legível e sem invadir descrição/preço.
+for (const formatId of ['A4', 'A4X4', 'A4X8', 'A3']) {
+  const format = POSTER_FORMATS[formatId]
+  const base = getDefaultTemplateForFormat(formatId)
+  const cases = [
+    ['de-por', { id: 'dp', description: 'CAFÉ', unit: '500 G', price: '18,90', regularPrice: '24,90' }],
+    ['atacado-varejo', { id: 'at', description: 'ÓLEO', unit: '900 ML', price: '5,79', wholesalePrice: '4,99', wholesaleQuantity: '6' }],
+    ['club-app', { id: 'cl', description: 'LEITE', unit: '1 L', price: '4,39', regularPrice: '4,99' }],
+  ]
+  for (const [offerMode, product] of cases) {
+    const plan = createPosterLayouts([product], { ...base, offerMode }, format, estimateTextMeasure)[product.id]
+    const offer = plan.offer
+    expect(Boolean(offer), `${formatId}/${offerMode}: chamada sem faixa reservada`)
+    if (!offer) continue
+    const posterWidthMm = format.widthMm / format.columns
+    // Pelo menos 2,7% da largura do cartaz (A4: 5,7 mm; A4x8: 2,8 mm). Antes: 1,35–3,8 mm fixos.
+    expect(offer.fontMm >= posterWidthMm * 0.027, `${formatId}/${offerMode}: chamada pequena demais (${offer.fontMm} mm)`)
+    const content = plan.content.box
+    expect(content.y + content.height <= offer.box.y + 0.01, `${formatId}/${offerMode}: chamada invade a descrição`)
+    expect(offer.box.y + offer.box.height <= base.priceBox.y + 0.01, `${formatId}/${offerMode}: chamada invade o preço`)
+  }
+}
+
 if (failures.length) {
   console.error('\nFalhas de validação dos cartazes:')
   failures.forEach((failure) => console.error(' - ' + failure))

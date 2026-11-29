@@ -10090,3 +10090,54 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .review-print-background-toggle small { color: #5e728a; font-size: 10px; line-height: 1.45; }
 .review-print-background .preview-stage.real-poster-preview.review-background-preview { width: 150px !important; height: 150px !important; min-height: 0 !important; margin: 0 !important; padding: 6px !important; display: grid !important; place-items: center !important; background: #eaf0f6; border: 1px solid #e0e7ef; border-radius: 7px; }
 @media (max-width: 560px) { .review-print-background { grid-template-columns: 1fr; } .review-print-background .preview-stage.real-poster-preview.review-background-preview { width: 100% !important; } }
+
+/* Chamadas promocionais na faixa reservada pelo motor (src/poster-engine/offerMeta.js).
+   O tamanho vem do motor em mm (proporcional ao cartaz); tudo dentro é relativo (em). */
+.poster-card .poster-offer-meta.poster-offer-meta-planned {
+  right: auto !important;
+  min-height: 0 !important;
+  gap: .35em !important;
+  row-gap: .15em !important;
+  flex-wrap: nowrap !important;
+  line-height: 1 !important;
+}
+.poster-card .poster-offer-meta.poster-offer-meta-planned > :is(span, b, small) {
+  font-size: 1em !important;
+  padding: .18em .42em !important;
+  white-space: nowrap;
+  max-width: none !important;
+}
+.poster-card .poster-offer-meta.poster-offer-meta-planned > b {
+  font-size: 1.3em !important;
+}
+.poster-card .poster-offer-meta.poster-offer-meta-planned > small {
+  font-size: .8em !important;
+}
+.poster-card .poster-offer-meta.poster-offer-meta-planned s {
+  text-decoration-thickness: .09em;
+}
+.poster-card .poster-offer-meta.poster-offer-meta-planned > :is(span, b, small) {
+  flex-shrink: 0;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+/* Etiqueta clara com tinta escura: a cor fixa da chamada (azul do Clube, verde do Atacado)
+   sumia em modelos de fundo igual. Partes que já têm fundo próprio (selo % OFF, PRÓXIMO À
+   VALIDADE, ÚLTIMAS UNIDADES) mantêm o delas. */
+.poster-card:not([data-poster-theme^="bf-"]) .poster-offer-meta.poster-offer-meta-planned:is(.poster-offer-meta-depor, .poster-offer-meta-club, .poster-offer-meta-second-unit, .poster-offer-meta-wholesale) > :is(span, b),
+.poster-card:not([data-poster-theme^="bf-"]) .poster-offer-meta.poster-offer-meta-planned.poster-offer-meta-bundle > b {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92) !important;
+}
+.poster-card:not([data-poster-theme^="bf-"]) .poster-offer-meta.poster-offer-meta-planned.poster-offer-meta-depor > span {
+  color: #16213a !important;
+}
+.poster-card:not([data-poster-theme^="bf-"]) .poster-offer-meta.poster-offer-meta-planned > small:not(.poster-discount-badge) {
+  color: #16213a !important;
+  background: rgba(255, 255, 255, .92) !important;
+  border-radius: 999px;
+}
+.poster-card .poster-offer-meta.poster-offer-meta-planned.poster-offer-meta-two-rows {
+  flex-wrap: wrap !important;
+  align-content: center;
+}

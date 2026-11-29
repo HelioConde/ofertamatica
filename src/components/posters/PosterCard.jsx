@@ -48,15 +48,18 @@ function ContentBox({ plan, box, showDebug, editable, onBoxPointerDown }) {
           <div className={`poster-field poster-planned-field poster-field-${line.field}`} key={line.field} style={plannedFieldStyle(line, box)}>{line.text}</div>
         ))}
       </div>
-      {showDebug ? <span className="poster-box-label">contentBox</span> : null}
+      {showDebug ? <span className="poster-box-label">Descrição</span> : null}
       {editable ? <button type="button" className="poster-resize-handle" aria-label="Redimensionar contentBox" onPointerDown={(event) => onBoxPointerDown?.('contentBox', 'resize', event)} /> : null}
     </div>
   )
 }
 
-function OfferMeta({ product, template }) {
+function OfferMeta({ product, template, plan }) {
   const mode = template.offerMode || 'standard'
   if (mode === 'standard') return null
+  // Faixa e fonte reservadas pelo motor (offerMeta.js); sem plano, mantém a posição antiga.
+  const planned = plan?.offer
+  const metaProps = planned ? { className: `poster-offer-meta-planned ${planned.rows === 2 ? 'poster-offer-meta-two-rows' : ''}`, style: { ...boxStyle(planned.box), fontSize: `${planned.fontMm}mm` } } : { className: '', style: undefined }
 
   if (mode === 'de-por' && product.regularPrice) {
     const { valid, discountPercent: discount } = inspectDePor(product.regularPrice, product.price)
@@ -64,7 +67,7 @@ function OfferMeta({ product, template }) {
     if (!valid) return null
 
     return (
-      <div className="poster-offer-meta poster-offer-meta-depor">
+      <div className={`poster-offer-meta poster-offer-meta-depor ${metaProps.className}`} style={metaProps.style}>
         <span>DE <s>R$ {product.regularPrice}</s></span>
         <b>POR</b>
         {discount > 0 && discount < 100 ? <small className="poster-discount-badge">{discount}% OFF</small> : null}
@@ -74,7 +77,7 @@ function OfferMeta({ product, template }) {
 
   if (mode === 'leve-por' && product.offerQuantity) {
     return (
-      <div className="poster-offer-meta poster-offer-meta-bundle">
+      <div className={`poster-offer-meta poster-offer-meta-bundle ${metaProps.className}`} style={metaProps.style}>
         <b>LEVE {product.offerQuantity} POR</b>
         {product.eachPrice ? <small>OU R$ {product.eachPrice} CADA</small> : null}
       </div>
@@ -83,7 +86,7 @@ function OfferMeta({ product, template }) {
 
   if (mode === 'atacado-varejo' && product.wholesalePrice) {
     return (
-      <div className="poster-offer-meta poster-offer-meta-wholesale">
+      <div className={`poster-offer-meta poster-offer-meta-wholesale ${metaProps.className}`} style={metaProps.style}>
         <span>ATACADO{product.wholesaleQuantity ? ` · A PARTIR DE ${product.wholesaleQuantity} UN.` : ''}</span>
         <b>R$ {product.wholesalePrice}</b>
         <small>VAREJO</small>
@@ -93,7 +96,7 @@ function OfferMeta({ product, template }) {
 
   if (mode === 'club-app' && product.regularPrice) {
     return (
-      <div className="poster-offer-meta poster-offer-meta-club">
+      <div className={`poster-offer-meta poster-offer-meta-club ${metaProps.className}`} style={metaProps.style}>
         <span>CLUBE / APP</span>
         <b>PREÇO EXCLUSIVO</b>
         <small>Normal R$ {product.regularPrice}</small>
@@ -103,7 +106,7 @@ function OfferMeta({ product, template }) {
 
   if (mode === 'second-unit' && product.secondUnitPrice) {
     return (
-      <div className="poster-offer-meta poster-offer-meta-second-unit">
+      <div className={`poster-offer-meta poster-offer-meta-second-unit ${metaProps.className}`} style={metaProps.style}>
         <span>2ª UNIDADE</span>
         <b>R$ {product.secondUnitPrice}</b>
         <small>1ª UNIDADE ABAIXO</small>
@@ -114,7 +117,7 @@ function OfferMeta({ product, template }) {
   if (mode === 'near-expiry') {
     const validity = String(template.validityText || '').trim()
     return (
-      <div className="poster-offer-meta poster-offer-meta-near-expiry">
+      <div className={`poster-offer-meta poster-offer-meta-near-expiry ${metaProps.className}`} style={metaProps.style}>
         <b>PRÓXIMO À VALIDADE</b>
         {validity ? <small>{validity}</small> : <small>APROVEITE E EVITE DESPERDÍCIO</small>}
       </div>
@@ -123,7 +126,7 @@ function OfferMeta({ product, template }) {
 
   if (mode === 'last-units') {
     return (
-      <div className="poster-offer-meta poster-offer-meta-last-units">
+      <div className={`poster-offer-meta poster-offer-meta-last-units ${metaProps.className}`} style={metaProps.style}>
         <b>ÚLTIMAS UNIDADES</b>
         <small>ENQUANTO DURAR O ESTOQUE</small>
       </div>
@@ -153,7 +156,7 @@ function PriceBox({ plan, box, showDebug, editable, onBoxPointerDown, showCurren
       <div className="poster-price-content">
         <div className="poster-field poster-planned-field poster-field-price" style={plannedFieldStyle(plan.price, box)}><PriceValue value={priceText} /></div>
       </div>
-      {showDebug ? <span className="poster-box-label">priceBox</span> : null}
+      {showDebug ? <span className="poster-box-label">Preço</span> : null}
       {editable ? <button type="button" className="poster-resize-handle" aria-label="Redimensionar priceBox" onPointerDown={(event) => onBoxPointerDown?.('priceBox', 'resize', event)} /> : null}
     </div>
   )
@@ -209,7 +212,7 @@ export default function PosterCard({ product, format, template, layoutPlan, inve
           </div>
         ) : null}
         {!backgroundOnly ? <ContentBox plan={plan} box={plan?.content?.box || template.contentBox} showDebug={showLayoutDebug} editable={editable} onBoxPointerDown={onBoxPointerDown} /> : null}
-        {!paperStockMode && !backgroundOnly ? <OfferMeta product={product} template={template} /> : null}
+        {!backgroundOnly ? <OfferMeta product={product} template={template} plan={plan} /> : null}
         {!backgroundOnly ? <PriceBox plan={plan} box={template.priceBox} showDebug={showLayoutDebug} editable={editable} onBoxPointerDown={onBoxPointerDown} showCurrency={template.showCurrency} /> : null}
         {!backgroundOnly ? extraBoxes.map((box) => (
           <div key={box.id}

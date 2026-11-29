@@ -2686,3 +2686,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Link de acessibilidade nunca sai na folha impressa, mesmo focado. */
 @media print { .skip-to-content { display: none !important; } }
+
+/* Revisão 28/11/2026: subtítulo do topo em #5a6c87 sobre o azul-marinho (~2:1) quase sumia.
+   Texto claro e corpo legível; o check verde das vantagens também ganhou contraste. */
+html body .format-home-refresh .format-dialog-head-clean .format-home-intro-copy > p {
+  color: rgba(255, 255, 255, .88) !important;
+  font-size: 14px !important;
+}
+html body .format-home-refresh .format-trust-row span::before {
+  color: #7ee2a8 !important;
+}

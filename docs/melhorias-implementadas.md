@@ -93,3 +93,18 @@ Medição: `qa-poster-legibility.mjs` passou a medir também os campos do cartã
 ## Rodada 3b — Impressão sem fundo legível
 
 Com "Imprimir fundo da página" desmarcado, as cores de texto e de preço continuavam calculadas para o fundo do modelo. Nos modelos escuros (Black Friday, Premium, Halloween, App, Clube), isso deixava texto branco ou amarelo sobre o papel branco. Agora as cores são recalculadas contra o branco, na impressão e na prévia da revisão (`CreatorApp.jsx`, `paperStyleVars`), e o aviso da revisão explica isso. `qa-poster-legibility.mjs` ganhou o modo `NO_BACKGROUND=1`.
+
+# Rodada 4 — Revisão do site e chamadas promocionais (28/11/2026)
+
+Revisão das 29 rotas em 390 px e 1440 px (capturas e texto): nenhuma página com erro de JavaScript, rolagem horizontal ou imagem quebrada.
+
+| Problema | Onde | Correção |
+| --- | --- | --- |
+| **Chamadas promocionais com 1,4–3,8 mm fixos** em qualquer formato (A4: nome 56 mm, preço 105 mm, "DE R$ 24,90" 2,7 mm). Ficavam sobrepostas em `top: 61,5%`, sem espaço reservado | `poster-engine/offerMeta.js` (novo), `layoutPlan.js`, `PosterCard.jsx`, `styles.css` | O motor reserva uma faixa entre a descrição e o preço e calcula a fonte pela faixa (A4: 7–14 mm; A4×8: ~3 mm, antes 1,35 mm); quebra em 2 linhas quando o texto é longo |
+| "PREÇO EXCLUSIVO" azul sobre o Clube azul, "Normal R$" branco | `styles.css` | Etiquetas claras com tinta escura (temas Black Friday mantêm as próprias) |
+| De/Por sem o "DE R$" ao imprimir sem fundo | `PosterCard.jsx` | A chamada também sai no modo sem fundo |
+| Subtítulo do topo da página inicial em `#5a6c87` sobre azul-marinho (~2:1), com 12 px | `home.css` | Texto claro, 14 px |
+| A página inicial dizia "A4, A5 ou A3", mas o seletor tem 8 tamanhos | `App.jsx`, `generate-seo-pages.mjs` | "8 tamanhos (de etiqueta A7 a cartaz A3)" |
+| Editor livre mostrava "contentBox"/"priceBox" | `PosterCard.jsx`, `AppPosterCard.jsx` | "Descrição", "Preço" etc. |
+
+Regressão: `validate-posters.mjs` verifica a faixa da chamada (tamanho mínimo de 2,7% da largura e sem invadir descrição/preço) em A4, A4×4, A4×8 e A3.
