@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-25T05:01:08.595Z",
-  "commit": "9036294fada5a685b9054fd0a1f4ba0be02c26b9",
+  "generatedAt": "2026-11-29T03:57:31.945Z",
+  "commit": "277eac41b7d022c5897974d45a658ee0814a3a61",
   "routes": [
     [
       "home",
@@ -188,13 +188,13 @@
         },
         "header": {
           "top": 90,
-          "bottom": 273.5,
+          "bottom": 275.7,
           "width": 1278,
-          "height": 183.5
+          "height": 185.7
         },
         "grid": {
-          "top": 370.3,
-          "bottom": 917.3,
+          "top": 371.4,
+          "bottom": 918.4,
           "width": 1226,
           "height": 547
         },
@@ -1806,7 +1806,7 @@
       "width": 1600,
       "height": 760,
       "scrollWidth": 1600,
-      "documentHeight": 1624,
+      "documentHeight": 1626,
       "horizontalOverflow": false,
       "visibleOverflow": [],
       "navClipped": false,
@@ -1815,32 +1815,32 @@
       "creatorGeometry": {
         "page": {
           "top": 77,
-          "bottom": 1624.3,
+          "bottom": 1626.5,
           "width": 1280,
-          "height": 1547.3
+          "height": 1549.5
         },
         "dialog": {
           "top": 89,
-          "bottom": 757.6,
+          "bottom": 759.8,
           "width": 1280,
-          "height": 668.6
+          "height": 670.8
         },
         "header": {
           "top": 90,
-          "bottom": 260.6,
+          "bottom": 262.8,
           "width": 1278,
-          "height": 170.6
+          "height": 172.8
         },
         "grid": {
-          "top": 392.6,
-          "bottom": 706.6,
+          "top": 394.8,
+          "bottom": 708.8,
           "width": 1226,
           "height": 314
         },
         "ad": null,
         "links": {
-          "top": 714.6,
-          "bottom": 756.6,
+          "top": 716.8,
+          "bottom": 758.8,
           "width": 1278,
           "height": 42
         }
@@ -1897,7 +1897,7 @@
       "width": 768,
       "height": 1024,
       "scrollWidth": 768,
-      "documentHeight": 2384,
+      "documentHeight": 2386,
       "horizontalOverflow": false,
       "visibleOverflow": [],
       "navClipped": false,
@@ -1906,32 +1906,32 @@
       "creatorGeometry": {
         "page": {
           "top": 69,
-          "bottom": 2384,
+          "bottom": 2386.2,
           "width": 746,
-          "height": 2315
+          "height": 2317.2
         },
         "dialog": {
           "top": 83,
-          "bottom": 1229.8,
+          "bottom": 1232,
           "width": 746,
-          "height": 1146.8
+          "height": 1149
         },
         "header": {
           "top": 84,
-          "bottom": 338.8,
+          "bottom": 341,
           "width": 744,
-          "height": 254.8
+          "height": 257
         },
         "grid": {
-          "top": 407.8,
-          "bottom": 1161.8,
+          "top": 410,
+          "bottom": 1164,
           "width": 708,
           "height": 754
         },
         "ad": null,
         "links": {
-          "top": 1171.8,
-          "bottom": 1228.8,
+          "top": 1174,
+          "bottom": 1231,
           "width": 744,
           "height": 57
         }
