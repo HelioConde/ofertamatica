@@ -1115,10 +1115,39 @@ a { color: inherit; text-decoration: none; }
 
 .poster-app-appValidity > span {
   color: #1d63e9 !important;
+  /* Etiqueta clara: o azul fixo sumia nos modelos de fundo azul (Clube, App, Relâmpago). */
+  width: fit-content !important;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: .12em .45em;
+  border-radius: .3em;
+  background: #fff;
 }
 
 .poster-app-appRegularPrice > span {
-  color: #168451 !important;
+  /* Vermelho de oferta sobre a etiqueta branca, como as placas de App do varejo. */
+  color: #df1725 !important;
+}
+
+/* Etiqueta branca única do "preço fora do aplicativo": legível sobre qualquer fundo. */
+.poster-app-regular-panel {
+  position: absolute;
+  z-index: 2;
+  border-radius: 3mm;
+  background: #fff;
+  box-shadow: 0 .4mm 1.2mm rgba(0, 0, 0, .18);
+  pointer-events: none;
+}
+.poster-app-box:is(.poster-app-appRegularLabel, .poster-app-appRegularPrice) {
+  z-index: 3;
+}
+.poster-app-appRegularLabel > span {
+  color: #16213a !important;
+  white-space: normal;
+  text-transform: uppercase;
+  line-height: .98;
+  text-align: right;
+  text-wrap: balance;
 }
 
 /* Miniaturas dos formatos com a mesma identidade da Ofertamática */
@@ -2215,9 +2244,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visib
 }
 
 .poster-planned-field:not(.poster-field-price),
-.poster-app-title > span,
-.poster-app-validity > span,
-.poster-app-regularLabel > span {
+.poster-app-appTitle > span,
+.poster-app-validity > span {
   color: var(--poster-text-color, #101010) !important;
 }
 
@@ -5304,12 +5332,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .ofertamatica-header-mark {
-  position: relative;
-  width: clamp(13mm, 16%, 28mm);
-  aspect-ratio: 1.45;
-  flex: 0 0 auto;
-  display: block;
-  margin-right: 2.6%;
+  /* Ícone de sacolas removido de todas as placas (pedido do usuário, 28/11/2026). */
+  display: none !important;
 }
 
 .ofertamatica-header-mark i {
@@ -6849,7 +6873,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   top: 0 !important;
   height: 21% !important;
   justify-content: flex-end !important;
-  padding: 4% 6% 6% 42% !important;
+  align-items: center !important;
+  padding: 0 7% 2% 36% !important;
   border: 0 !important;
   border-radius: 0 0 72% 0 / 0 0 82% 0 !important;
   background: var(--poster-header-color, #c80016) !important;
@@ -6859,25 +6884,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 .poster-frame-oval .ofertamatica-offer-ribbon.header-retail::before,
 .poster-frame-oval .ofertamatica-app-ribbon.header-retail::before {
-  content: "";
-  position: absolute;
-  right: 3%;
-  top: 8%;
-  width: 62%;
-  height: 76%;
-  /* Espessura proporcional: 1,4 mm fixos cruzavam o texto em A4x8/A4x2. */
-  border: clamp(.45mm, .9cqi, 1.4mm) solid #fff200;
-  border-radius: 50%;
-  pointer-events: none;
+  display: none !important;
 }
 .poster-frame-oval .ofertamatica-offer-ribbon.header-retail > b,
 .poster-frame-oval .ofertamatica-app-ribbon.header-retail > b {
   position: relative;
   z-index: 2;
   transform: scaleX(.96);
-  /* Contorno na cor do cabeçalho separa as letras do anel amarelo. */
-  text-shadow: .05em 0 var(--poster-header-color, #c80016), -.05em 0 var(--poster-header-color, #c80016),
-    0 .05em var(--poster-header-color, #c80016), 0 -.05em var(--poster-header-color, #c80016);
+  /* Anel oval desenhado na própria palavra: sempre envolve o texto e fica dentro da faixa. */
+  width: auto;
+  flex: 0 1 auto;
+  margin-block: 0;
+  padding: .24em .6em;
+  border: max(.4mm, .055em) solid #fff200;
+  border-radius: 50%;
+}
+/* A4x2 paisagem: a regra geral de cabeçalho curto (10cqi) fazia o anel sair da faixa. */
+.poster-sheet[data-poster-format^="A4X2"] .poster-frame-oval .ofertamatica-offer-ribbon.header-retail {
+  font-size: clamp(6mm, 7.5cqi, 14mm) !important;
+  padding-right: 13% !important;
 }
 .poster-frame-oval .ofertamatica-inner-frame,
 .poster-frame-oval .ofertamatica-app-frame {

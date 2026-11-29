@@ -73,3 +73,19 @@ Base: pesquisa de mercado e legislação registrada na skill [`.agents/skills/of
 | Link "Pular para o conteúdo" podia sair sobre a folha impressa quando focado | `styles/home.css` | Oculto em `@media print` |
 
 Regressão: `validate-posters.mjs` passou a verificar o milhar ("1.234" | "99"); `npm run qa:placas` mede todos os modelos.
+
+---
+
+# Rodada 3 — Cartão App, moldura oval e ícone do cabeçalho (28/11/2026)
+
+| Problema | Onde | Correção |
+| --- | --- | --- |
+| **Formato "2 ofertas de App": produto sempre em `#111827`** (preto sobre preto no Black Friday). A regra de cor usava `.poster-app-title`, mas o componente gera `.poster-app-appTitle` | `styles.css` | Seletor corrigido; o título segue a cor de texto do modelo |
+| Gramatura do App em linha solta ("330ML") | `AppPosterCard.jsx` | Mesma regra do motor: "LONG NECK - 330ML" |
+| Validade azul fixa invisível em fundos azuis (Clube, App, Relâmpago) | `styles.css` | Etiqueta clara com tinta azul |
+| "Preço fora do aplicativo" verde sobre fundo verde e escondido pela onda do rodapé (Hortifruti) | `AppPosterCard.jsx`, `posterTemplates.js`, `styles.css` | Etiqueta branca única, como as placas de App do varejo: rótulo em 2 linhas à esquerda, preço vermelho à direita; a etiqueta acompanha as caixas movidas no editor |
+| Cabeçalho do App com reticências ("SÓ ESTE FIM DE SE…") | `AppPosterCard.jsx` | Mesmo ajuste por quantidade de letras do cartaz comum (`headerFitStyle`) |
+| Economia (moldura oval): anel amarelo saía da faixa verde e não centralizava a palavra | `styles.css` | Anel desenhado na própria palavra; fonte limitada em A4×2 |
+| Ícone de sacolas no cabeçalho | `styles.css` | Removido de todas as placas (pedido do usuário) |
+
+Medição: `qa-poster-legibility.mjs` passou a medir também os campos do cartão App (preço, produto, validade, preço fora do App, cabeçalho). Antes eles ficavam fora da medição.

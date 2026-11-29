@@ -69,7 +69,9 @@ for (const formatId of publicFormats) {
     const orderedBoxes = ['appTitleBox', 'appPriceBox', 'appValidityBox', 'appRegularLabelBox', 'appRegularPriceBox']
       .map((name) => template[name])
     expect(orderedBoxes.every((box) => box.x >= 0 && box.y >= 0 && box.x + box.width <= 100 && box.y + box.height <= 100), 'App: caixas extrapolam o cartaz')
-    expect(orderedBoxes.every((box, index) => index === 0 || orderedBoxes[index - 1].y + orderedBoxes[index - 1].height <= box.y), 'App: caixas de texto e preco se sobrepoem')
+    // Rótulo e preço "fora do aplicativo" ficam lado a lado: checa interseção real de retângulos.
+    const intersects = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+    expect(orderedBoxes.every((box, index) => orderedBoxes.slice(index + 1).every((other) => !intersects(box, other))), 'App: caixas de texto e preco se sobrepoem')
     expect(format.widthMm / format.columns >= 148 && format.heightMm / format.rows === 210, 'App: medidas fisicas A5 alteradas')
   }
 

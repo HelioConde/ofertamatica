@@ -173,7 +173,7 @@ export function PosterBackground({ template, widthMm, heightMm, className = 'pos
 
 // Teto de largura do cabeçalho: ~0,42em por caractere (medido em Burbank condensada) cabe em ~80% da placa.
 // Só reduz textos longos ("SÓ ESTE FIM DE SEMANA"); "OFERTA" mantém o tamanho do modelo.
-function headerFitStyle(text) {
+export function headerFitStyle(text) {
   const chars = Math.max(String(text || '').length, 1)
   return { fontSize: `min(1em, ${(190 / chars).toFixed(2)}cqi)` }
 }

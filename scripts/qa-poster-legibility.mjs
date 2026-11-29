@@ -63,9 +63,11 @@ async function measure(images) {
 }
 
 const TARGETS = [
-  { name: 'preço', selector: '.poster-field-price' },
-  { name: 'produto', selector: '.poster-planned-field' },
-  { name: 'cabeçalho', selector: '.ofertamatica-offer-ribbon, .ofertamatica-offer-ribbon *' },
+  // Cartaz comum (motor de layout) e cartão "2 ofertas de App" (AppPosterCard).
+  { name: 'preço', selector: '.poster-field-price, .poster-app-appPrice > span, .poster-app-appPrice > span *' },
+  { name: 'produto', selector: '.poster-planned-field, .poster-app-appTitle > span' },
+  { name: 'chamada', selector: '.poster-app-appValidity > span, .poster-app-appRegularLabel > span, .poster-app-appRegularPrice > span, .poster-app-appRegularPrice > span *' },
+  { name: 'cabeçalho', selector: '.ofertamatica-offer-ribbon, .ofertamatica-offer-ribbon *, .ofertamatica-app-ribbon, .ofertamatica-app-ribbon *' },
 ]
 
 async function shot(cardIndex) {
@@ -91,12 +93,14 @@ for (const formatId of formats) {
     await page.emulateMedia({ media: 'print' })
     await page.evaluate(() => document.body.classList.add('poster-printing'))
     await page.evaluate(() => document.activeElement?.blur())
+    // Amostra do "preço fora do aplicativo" (campo preenchido na revisão, não pela lista).
+    await page.evaluate(() => document.querySelectorAll('.poster-print-root-complete .poster-app-appRegularPrice > span').forEach((span) => { if (!span.textContent.trim()) span.textContent = 'R$ 7,49' }))
     for (const cardIndex of [0, 1]) {
       // Corte: o retângulo real do texto não pode sair do cartaz (ex.: "1.234,99" cortado).
       const clipped = await page.evaluate((index) => {
         const card = document.querySelectorAll('.poster-print-root-complete .poster-card')[index]
         const c = card.getBoundingClientRect()
-        return [...card.querySelectorAll('.poster-planned-field, .ofertamatica-offer-ribbon b')].flatMap((element) => {
+        return [...card.querySelectorAll('.poster-planned-field, .ofertamatica-offer-ribbon b, .poster-app-box > span, .ofertamatica-app-ribbon b')].flatMap((element) => {
           const range = document.createRange(); range.selectNodeContents(element)
           const r = range.getBoundingClientRect()
           const out = Math.max(c.left - r.left, r.right - c.right) // vertical: caixa da fonte excede a tinta
@@ -107,8 +111,8 @@ for (const formatId of formats) {
       const normal = await shot(cardIndex)
       await fs.writeFile(path.join(outDir, `${formatId}-${modelId}-${cardIndex}.png`), Buffer.from(normal, 'base64'))
       for (const target of TARGETS) {
-        // Especificidade alta: temas usam `color: … !important` com seletor de atributo.
-        const sel = target.selector.split(',').map((s) => `html body .poster-print-root-complete article.poster-card[data-poster-theme] ${s.trim()}`).join(',')
+        // Especificidade alta (:not(#id)): temas usam `color: … !important` com seletor de atributo.
+        const sel = target.selector.split(',').map((s) => `html body .poster-print-root-complete article.poster-card:not(#qa-x) ${s.trim()}`).join(',')
         const blank = await withStyle(`${sel}{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;fill:transparent!important}`, cardIndex)
         const marker = await withStyle(`${sel}{color:#ff00ff!important;-webkit-text-fill-color:#ff00ff!important;-webkit-text-stroke:0!important;text-shadow:none!important;filter:none!important;opacity:1!important}`, cardIndex)
         const result = await measure({ normal, blank, marker })

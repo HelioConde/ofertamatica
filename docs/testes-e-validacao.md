@@ -52,3 +52,18 @@ Ambiente: Windows 11, Node 26.12, preview local `npm run preview -- --host 127.0
 Capturas conferidas: Preço explosivo (5,99 e 1.234,99), Branco impacto, Fim de semana (A4 e A4×4), Economia A4×8, Clássico 1.234,99.
 
 Não verificado: impressão física; o anel decorativo do Economia em A4×8 ainda encosta no texto (passa na medição graças ao contorno, mas pode ser refinado).
+
+---
+
+## Rodada 3 — Cartão App e moldura oval (28/11/2026)
+
+- O medidor agora cobre o cartão App, que antes não era medido. Na primeira medição, 12 casos reprovaram no formato App: validade sumindo em fundo azul (Relâmpago, Clube, App), "preço fora do App" no Açougue e cabeçalho cortado no Fim de semana e no Queima. Depois das correções, 0.
+- O produto preto sobre preto no Black Friday não aparecia na medição por um nome de classe errado no próprio medidor. Foi encontrado ao abrir as capturas e confirmado com a cor calculada pelo navegador.
+- Conferi visualmente: Economia em A4, A4×4, A4×8, A4×2 e App; App nos modelos Hortifruti, Clube, App, Fim de semana e Black Friday · Preço explosivo.
+
+| Verificação (final da Rodada 3) | Resultado |
+| --- | --- |
+| `npm run verify` (validador de caixas do App: interseção real, não só empilhamento) | Passa |
+| `qa:placas` — todos os modelos × 7 formatos, incluindo campos do App | **0 em 1.806 medições** |
+| `qa-release-print-import` (PDFs reais) | 18/18 |
+| `qa-interactions` | 33/33 |
