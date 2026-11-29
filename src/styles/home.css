@@ -2697,7 +2697,8 @@ html body .format-home-refresh .format-trust-row span::before {
   color: #7ee2a8 !important;
 }
 @media (max-width: 500px) {
+  /* 12 px como antes: o topo precisa caber em 335 px a 360 px de largura (capture-site-visuals). */
   html body .format-home-refresh .format-dialog-head-clean .format-home-intro-copy > p {
-    font-size: 13px !important;
+    font-size: 12px !important;
   }
 }
