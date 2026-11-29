@@ -26,6 +26,7 @@ Ler antes: `PRODUCT.md`, `DESIGN.md`, `AGENTS.md`. Esta skill vale para prévia,
 ```bash
 npm run build && npm run preview -- --host 127.0.0.1 --port 5183
 CAPTURE_BASE_URL=http://127.0.0.1:5183 node scripts/qa-poster-legibility.mjs            # A4 e A4X4, todos os modelos
+NO_BACKGROUND=1 CAPTURE_BASE_URL=http://127.0.0.1:5183 node scripts/qa-poster-legibility.mjs  # impressão sem fundo (papel branco)
 FORMATS=A4,A4X4,A4X8,A4X2_CIMA_BAIXO,A4X2_APP,A5,A3 MODELS=black-friday-estouro node scripts/qa-poster-legibility.mjs
 ```
 

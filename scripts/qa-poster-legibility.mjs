@@ -11,6 +11,8 @@ const origin = process.env.CAPTURE_BASE_URL || 'http://127.0.0.1:5183'
 const strict = process.argv.includes('--strict')
 const onlyModels = (process.env.MODELS || '').split(',').filter(Boolean)
 const formats = (process.env.FORMATS || 'A4,A4X4').split(',')
+// NO_BACKGROUND=1: mede a impressão com "Imprimir fundo da página" desmarcado (texto sobre papel branco).
+const noBackground = process.env.NO_BACKGROUND === '1'
 const outDir = path.resolve('artifacts/poster-legibility')
 await fs.mkdir(outDir, { recursive: true })
 
@@ -24,6 +26,8 @@ page.on('pageerror', (error) => console.error('pageerror', error.message))
 
 async function openEditor(formatId) {
   await page.goto(origin + '/', { waitUntil: 'domcontentloaded' })
+  await page.evaluate((off) => localStorage.setItem('ofertamatica:print-background:v1', off ? '0' : '1'), noBackground)
+  await page.reload({ waitUntil: 'domcontentloaded' })
   const reject = page.getByRole('button', { name: 'Rejeitar opcionais' })
   await reject.first().click({ timeout: 6000 }).catch(() => {}) // aviso de cookies carrega depois
   await page.locator(`.format-choice[data-format-id="${formatId}"]`).click()
@@ -109,7 +113,7 @@ for (const formatId of formats) {
       }, cardIndex)
       if (clipped.length) report.push({ formatId, modelId, card: cardIndex, target: 'corte', invisible: 1, detail: clipped.join('; ') })
       const normal = await shot(cardIndex)
-      await fs.writeFile(path.join(outDir, `${formatId}-${modelId}-${cardIndex}.png`), Buffer.from(normal, 'base64'))
+      await fs.writeFile(path.join(outDir, `${noBackground ? 'sem-fundo-' : ''}${formatId}-${modelId}-${cardIndex}.png`), Buffer.from(normal, 'base64'))
       for (const target of TARGETS) {
         // Especificidade alta (:not(#id)): temas usam `color: … !important` com seletor de atributo.
         const sel = target.selector.split(',').map((s) => `html body .poster-print-root-complete article.poster-card:not(#qa-x) ${s.trim()}`).join(',')
@@ -125,7 +129,7 @@ for (const formatId of formats) {
   await page.emulateMedia({ media: 'screen' })
 }
 
-await fs.writeFile(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2))
+await fs.writeFile(path.join(outDir, noBackground ? 'report-sem-fundo.json' : 'report.json'), JSON.stringify(report, null, 2))
 const bad = report.filter((row) => row.invisible > INVISIBLE_LIMIT)
 for (const row of bad) console.log(`RUIM ${row.formatId} ${row.modelId} card${row.card} ${row.target}: ${row.detail || (row.invisible * 100).toFixed(0) + '% do texto sem contraste'}`)
 console.log(`Legibilidade: ${report.length} medições, ${bad.length} abaixo do limite (${(INVISIBLE_LIMIT * 100).toFixed(0)}% do glifo sem contraste).`)

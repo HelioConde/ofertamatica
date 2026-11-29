@@ -620,7 +620,7 @@ function PosterViewport({ format, products, template, layoutPlans, selectedProdu
   )
 }
 
-function ReviewDialog({ format, products, pageCount, warnings, onClose, onPrint, intent = 'print', mode = 'complete', template, backgroundSheetCount, onBackgroundSheetCountChange, printBackground = true, onPrintBackgroundChange, firstPageProducts = [], printTemplate = template, layoutPlans = {} }) {
+function ReviewDialog({ format, products, pageCount, warnings, onClose, onPrint, intent = 'print', mode = 'complete', template, backgroundSheetCount, onBackgroundSheetCountChange, printBackground = true, onPrintBackgroundChange, firstPageProducts = [], printTemplate = template, layoutPlans = {}, paperStyle }) {
   const modalRef = useModalFocus(true, onClose)
   const savingPdf = intent === 'pdf'
   const backgroundOnly = mode === 'backgrounds'
@@ -681,10 +681,10 @@ function ReviewDialog({ format, products, pageCount, warnings, onClose, onPrint,
           <section className="review-print-background" aria-label="Fundo da página">
             <label className="review-print-background-toggle">
               <input type="checkbox" checked={printBackground} onChange={(event) => onPrintBackgroundChange?.(event.target.checked)} />
-              <span><strong>Imprimir fundo da página</strong><small>{printBackground ? 'Cores, cabeçalho e moldura do modelo saem na impressão.' : 'Somente textos e preços — útil para papel já impresso ou economizar tinta. Confira se os textos claros continuam visíveis.'}</small></span>
+              <span><strong>Imprimir fundo da página</strong><small>{printBackground ? 'Cores, cabeçalho e moldura do modelo saem na impressão.' : 'Somente textos e preços — útil para papel já impresso ou economizar tinta. Cores claras saem escuras para aparecer no papel.'}</small></span>
             </label>
             {!printBackground && firstPageProducts.length ? (
-              <PosterViewport className="review-background-preview" format={format} products={firstPageProducts} template={printTemplate} layoutPlans={layoutPlans} showBackground={false} />
+              <div style={paperStyle}><PosterViewport className="review-background-preview" format={format} products={firstPageProducts} template={printTemplate} layoutPlans={layoutPlans} showBackground={false} /></div>
             ) : null}
           </section>
         ) : null}
@@ -1563,6 +1563,12 @@ function Editor({
   const layoutPlans = useMemo(() => createPosterLayouts(products, template, format, measure), [format, measure, products, template])
   // Sem fundo: reutiliza o modo "Papel pré-impresso" (só textos e preço), com layout recalculado para ele.
   const printTemplate = useMemo(() => (printBackground ? template : { ...template, headerFooterStyle: 'preimpresso', headerImage: '' }), [printBackground, template])
+  // Sem fundo o texto sai no papel branco: cores claras do modelo (branco, amarelo) sumiriam.
+  const paperStyleVars = printBackground ? undefined : {
+    '--poster-background': '#ffffff',
+    '--poster-text-color': resolveReadableTextColor('#ffffff', posterStyle.textColor),
+    '--poster-price-color': resolveReadablePriceColor('#ffffff', posterStyle.priceColor),
+  }
   const printLayoutPlans = useMemo(() => (printBackground ? layoutPlans : createPosterLayouts(products, printTemplate, format, measure)), [printBackground, layoutPlans, products, printTemplate, format, measure])
   const pages = useMemo(() => splitIntoPages(products, format.postersPerSheet), [format.postersPerSheet, products])
   const pageCount = getPageCount(products.length, format)
@@ -2385,7 +2391,7 @@ function Editor({
         />
       </section>
 
-      <div className="poster-print-root poster-print-root-complete" aria-hidden="true">
+      <div className="poster-print-root poster-print-root-complete" aria-hidden="true" style={paperStyleVars}>
         {pages.map((productsForPage, index) => (
           <PosterSheet
             key={'print-' + index}
@@ -2457,6 +2463,7 @@ function Editor({
           onPrintBackgroundChange={changePrintBackground}
           firstPageProducts={pages[0] || []}
           printTemplate={printTemplate}
+          paperStyle={paperStyleVars}
           layoutPlans={printLayoutPlans}
         />
       ) : null}

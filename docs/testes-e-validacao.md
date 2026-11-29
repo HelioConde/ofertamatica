@@ -67,3 +67,7 @@ Não verificado: impressão física; o anel decorativo do Economia em A4×8 aind
 | `qa:placas` — todos os modelos × 7 formatos, incluindo campos do App | **0 em 1.806 medições** |
 | `qa-release-print-import` (PDFs reais) | 18/18 |
 | `qa-interactions` | 33/33 |
+
+| Impressão sem fundo (`NO_BACKGROUND=1 npm run qa:placas`, 7 formatos) | Antes: 116 reprovações em 352 medições (A4 e App) | **Depois: 0 em 1.232** |
+| --- | --- | --- |
+| Com fundo (A4 e App), `verify`, PDFs reais 18/18, interações 33/33 | — | Passam |

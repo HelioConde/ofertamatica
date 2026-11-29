@@ -89,3 +89,7 @@ Regressão: `validate-posters.mjs` passou a verificar o milhar ("1.234" | "99");
 | Ícone de sacolas no cabeçalho | `styles.css` | Removido de todas as placas (pedido do usuário) |
 
 Medição: `qa-poster-legibility.mjs` passou a medir também os campos do cartão App (preço, produto, validade, preço fora do App, cabeçalho). Antes eles ficavam fora da medição.
+
+## Rodada 3b — Impressão sem fundo legível
+
+Com "Imprimir fundo da página" desmarcado, as cores de texto e de preço continuavam calculadas para o fundo do modelo. Nos modelos escuros (Black Friday, Premium, Halloween, App, Clube), isso deixava texto branco ou amarelo sobre o papel branco. Agora as cores são recalculadas contra o branco, na impressão e na prévia da revisão (`CreatorApp.jsx`, `paperStyleVars`), e o aviso da revisão explica isso. `qa-poster-legibility.mjs` ganhou o modo `NO_BACKGROUND=1`.
