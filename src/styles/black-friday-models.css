@@ -347,7 +347,7 @@
 }
 
 .poster-card[data-poster-theme="bf-estouro"] .poster-price-box::before {
-  inset: -4% -7% -1%;
+  inset: -4% -7% -4%;
   background: #ffe000;
   clip-path: polygon(3% 14%, 16% 18%, 11% 0, 30% 15%, 42% 3%, 54% 15%, 70% 0, 75% 17%, 95% 9%, 86% 37%, 100% 54%, 89% 65%, 98% 91%, 74% 84%, 66% 100%, 51% 89%, 35% 100%, 24% 85%, 2% 92%, 14% 64%, 0 50%, 14% 35%);
   filter: drop-shadow(0 1mm 0 #e51929);
