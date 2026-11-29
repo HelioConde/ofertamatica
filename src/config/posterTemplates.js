@@ -45,8 +45,9 @@ const APP_LAYOUT = {
   appTitleBox: appBox(7, 17, 86, 32),
   appPriceBox: appBox(7, 49, 86, 29),
   appValidityBox: appBox(8, 79, 84, 5),
-  appRegularLabelBox: appBox(8, 85, 84, 4.5),
-  appRegularPriceBox: appBox(8, 89.5, 84, 6.5),
+  // Rótulo (2 linhas) à esquerda e preço à direita, na mesma etiqueta branca.
+  appRegularLabelBox: appBox(11, 85, 40, 10),
+  appRegularPriceBox: appBox(51, 85, 38, 10),
 }
 
 function createTemplate({ id, name, format, specialLayout }) {

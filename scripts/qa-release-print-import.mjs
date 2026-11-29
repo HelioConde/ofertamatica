@@ -96,6 +96,43 @@ for (const source of [
   })
 }
 
+await run('Opção "Imprimir fundo da página" sempre marcável + peso no complemento', async (page) => {
+  await openEditor(page)
+  await page.locator('textarea[aria-label="Lista de produtos, uma linha por produto"]')
+    .fill('Chocolate Lacta ao leite 400g 12,99\nLeite Integral 1 L 4,99')
+  await page.locator('.editor-actions .generate-button').click()
+  await checkGenerated(page, '12,99')
+  const printText = await page.locator('.poster-print-root-complete .poster-card').first().innerText()
+  if (!/400\s*G/i.test(printText)) throw new Error('Peso 400g ausente do cartaz impresso: ' + printText)
+
+  const openReview = async () => {
+    await page.locator('.preview-output-actions .pdf-button').click()
+    await page.getByRole('dialog', { name: /Confira antes de gerar o PDF/ }).waitFor()
+    return page.getByRole('checkbox', { name: /Imprimir fundo da página/ })
+  }
+  const card = () => page.evaluate(() => {
+    const element = document.querySelector('.poster-print-root-complete .poster-card')
+    return { paperStock: element.className.includes('paper-stock'), art: Boolean(element.querySelector('.ofertamatica-poster-background')) }
+  })
+
+  let toggle = await openReview()
+  if (!(await toggle.isChecked()) || !(await toggle.isEnabled())) throw new Error('Fundo deve vir marcado e habilitado por padrão')
+  if (!(await card()).art) throw new Error('Arte do fundo ausente com a opção marcada')
+  await toggle.uncheck()
+  const withoutBackground = await card()
+  if (withoutBackground.art || !withoutBackground.paperStock) throw new Error('Arte do fundo continua na impressão desmarcada: ' + JSON.stringify(withoutBackground))
+  if (!(await page.locator('.review-print-background .poster-card').count())) throw new Error('Prévia sem fundo não apareceu na revisão')
+
+  // A escolha persiste e continua desmarcável/marcável após recarregar.
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.getByRole('button', { name: /Continuar último trabalho/ }).click()
+  await checkGenerated(page, '12,99')
+  toggle = await openReview()
+  if (await toggle.isChecked()) throw new Error('Escolha sem fundo não foi lembrada')
+  await toggle.check()
+  if (!(await card()).art) throw new Error('Fundo não voltou ao marcar a opção novamente')
+})
+
 for (const format of POSTER_FORMAT_OPTIONS) {
   await run('PDF real ' + format.id + ' (' + format.widthMm + 'x' + format.heightMm + 'mm)', async (page) => {
     // SRA3 é opção profissional no seletor A3; não aparece na Home.

@@ -134,6 +134,7 @@ const EXAMPLE_USED_KEY = 'ofertamatica:example-used:v1'
 const STORE_LOGO_KEY = 'ofertamatica:store-logo:v1'
 const CUSTOM_HEADER_KEY = 'ofertamatica:custom-header:v1'
 const RECENT_JOBS_KEY = 'ofertamatica:recent-jobs:v1'
+const PRINT_BACKGROUND_KEY = 'ofertamatica:print-background:v1'
 const RETIRED_CONTENT_REDIRECTS = {
   '/cartaz-de-supermercado': '/cartaz-para-supermercado/',
   '/placas-para-acougue': '/cartazes-para-acougue/',
@@ -571,7 +572,7 @@ function FormatChooser({ onSelect, draft, onResume }) {
   )
 }
 
-function PosterViewport({ format, products, template, layoutPlans, selectedProductId, onSelectProduct, className = '', backgroundOnly = false }) {
+function PosterViewport({ format, products, template, layoutPlans, selectedProductId, onSelectProduct, className = '', backgroundOnly = false, showBackground = true }) {
   const hostRef = useRef(null)
   const [scale, setScale] = useState(0.25)
 
@@ -609,7 +610,7 @@ function PosterViewport({ format, products, template, layoutPlans, selectedProdu
             template={template}
             layoutPlans={layoutPlans}
             backgroundOnly={backgroundOnly}
-            showBackground
+            showBackground={showBackground}
             selectedProductId={selectedProductId}
             onSelectProduct={onSelectProduct}
           />
@@ -619,7 +620,7 @@ function PosterViewport({ format, products, template, layoutPlans, selectedProdu
   )
 }
 
-function ReviewDialog({ format, products, pageCount, warnings, onClose, onPrint, intent = 'print', mode = 'complete', template, backgroundSheetCount, onBackgroundSheetCountChange }) {
+function ReviewDialog({ format, products, pageCount, warnings, onClose, onPrint, intent = 'print', mode = 'complete', template, backgroundSheetCount, onBackgroundSheetCountChange, printBackground = true, onPrintBackgroundChange, firstPageProducts = [], printTemplate = template, layoutPlans = {}, paperStyle }) {
   const modalRef = useModalFocus(true, onClose)
   const savingPdf = intent === 'pdf'
   const backgroundOnly = mode === 'backgrounds'
@@ -675,6 +676,18 @@ function ReviewDialog({ format, products, pageCount, warnings, onClose, onPrint,
         ) : (
           <div className="review-ok">✓ Produtos com preço preenchido e prontos para revisão visual.</div>
         )}
+
+        {!backgroundOnly ? (
+          <section className="review-print-background" aria-label="Fundo da página">
+            <label className="review-print-background-toggle">
+              <input type="checkbox" checked={printBackground} onChange={(event) => onPrintBackgroundChange?.(event.target.checked)} />
+              <span><strong>Imprimir fundo da página</strong><small>{printBackground ? 'Cores, cabeçalho e moldura do modelo saem na impressão.' : 'Somente textos e preços — útil para papel já impresso ou economizar tinta. Cores claras saem escuras para aparecer no papel.'}</small></span>
+            </label>
+            {!printBackground && firstPageProducts.length ? (
+              <div style={paperStyle}><PosterViewport className="review-background-preview" format={format} products={firstPageProducts} template={printTemplate} layoutPlans={layoutPlans} showBackground={false} /></div>
+            ) : null}
+          </section>
+        ) : null}
 
         <div className="print-guidance">
           <strong>{savingPdf ? 'Na janela que abrir' : 'Na janela de impressão'}</strong>
@@ -1377,6 +1390,13 @@ function Editor({
   const [reviewIntent, setReviewIntent] = useState('print')
   const [reviewMode, setReviewMode] = useState('complete')
   const [backgroundSheetCount, setBackgroundSheetCount] = useState(1)
+  const [printBackground, setPrintBackground] = useState(() => {
+    try { return localStorage.getItem(PRINT_BACKGROUND_KEY) !== '0' } catch { return true }
+  })
+  const changePrintBackground = (next) => {
+    setPrintBackground(next)
+    try { localStorage.setItem(PRINT_BACKGROUND_KEY, next ? '1' : '0') } catch { /* armazenamento indisponível */ }
+  }
   const [importError, setImportError] = useState('')
   const [clipboardError, setClipboardError] = useState('')
   const [draggingFile, setDraggingFile] = useState(false)
@@ -1541,6 +1561,15 @@ function Editor({
   const measure = useMemo(() => createBrowserTextMeasure(), [fontReady])
   const sourceProductCount = useMemo(() => parseProductList(sourceText).length, [sourceText])
   const layoutPlans = useMemo(() => createPosterLayouts(products, template, format, measure), [format, measure, products, template])
+  // Sem fundo: reutiliza o modo "Papel pré-impresso" (só textos e preço), com layout recalculado para ele.
+  const printTemplate = useMemo(() => (printBackground ? template : { ...template, headerFooterStyle: 'preimpresso', headerImage: '' }), [printBackground, template])
+  // Sem fundo o texto sai no papel branco: cores claras do modelo (branco, amarelo) sumiriam.
+  const paperStyleVars = printBackground ? undefined : {
+    '--poster-background': '#ffffff',
+    '--poster-text-color': resolveReadableTextColor('#ffffff', posterStyle.textColor),
+    '--poster-price-color': resolveReadablePriceColor('#ffffff', posterStyle.priceColor),
+  }
+  const printLayoutPlans = useMemo(() => (printBackground ? layoutPlans : createPosterLayouts(products, printTemplate, format, measure)), [printBackground, layoutPlans, products, printTemplate, format, measure])
   const pages = useMemo(() => splitIntoPages(products, format.postersPerSheet), [format.postersPerSheet, products])
   const pageCount = getPageCount(products.length, format)
   const safePageIndex = Math.min(pageIndex, pageCount - 1)
@@ -2362,16 +2391,16 @@ function Editor({
         />
       </section>
 
-      <div className="poster-print-root poster-print-root-complete" aria-hidden="true">
+      <div className="poster-print-root poster-print-root-complete" aria-hidden="true" style={paperStyleVars}>
         {pages.map((productsForPage, index) => (
           <PosterSheet
             key={'print-' + index}
             className="poster-print-sheet"
             format={format}
             products={productsForPage}
-            template={template}
-            layoutPlans={layoutPlans}
-            showBackground
+            template={printTemplate}
+            layoutPlans={printLayoutPlans}
+            showBackground={printBackground}
             startIndex={index * format.postersPerSheet}
           />
         ))}
@@ -2430,6 +2459,12 @@ function Editor({
           template={template}
           backgroundSheetCount={backgroundSheetCount}
           onBackgroundSheetCountChange={setBackgroundSheetCount}
+          printBackground={printBackground}
+          onPrintBackgroundChange={changePrintBackground}
+          firstPageProducts={pages[0] || []}
+          printTemplate={printTemplate}
+          paperStyle={paperStyleVars}
+          layoutPlans={printLayoutPlans}
         />
       ) : null}
     </main>

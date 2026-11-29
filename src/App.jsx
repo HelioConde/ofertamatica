@@ -48,7 +48,7 @@ function FormatChooser({ onSelect, draft, onResume }) {
             <div className="format-home-intro-copy">
               <span className="eyebrow two-click-kicker">CARTAZES DE OFERTA GRÁTIS</span>
               <h1>Escolha o formato da sua <span className="format-headline-accent">placa de oferta</span></h1>
-              <p>Escolha A4, A5 ou A3, cole seus produtos e imprima suas ofertas. Sem cadastro.</p>
+              <p>8 tamanhos, do A7 ao A3. Cole seus produtos e imprima, sem cadastro.</p>
               <div className="format-trust-row" aria-label="Vantagens do Ofertamática">
                 <span>Grátis e sem cadastro</span>
                 <span>Lista, Excel, CSV ou TXT</span>

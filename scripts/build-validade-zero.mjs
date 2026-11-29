@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, rmSync, cpSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { execSync } from 'node:child_process'
 
 /**
  * O app opera em /validade-zero/, sem iframe e sem depender do GitHub Pages.
@@ -11,7 +11,6 @@ const root = process.cwd()
 const appDir = path.join(root, 'apps', 'validade-zero')
 const sourceIndex = path.join(appDir, 'public', 'index.html')
 const target = path.join(root, 'dist', 'validade-zero')
-const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 if (!existsSync(path.join(appDir, 'package-lock.json')) || !existsSync(sourceIndex)) {
   throw new Error('Fonte completa do Validade Zero ausente do monorepo.')
@@ -19,11 +18,12 @@ if (!existsSync(path.join(appDir, 'package-lock.json')) || !existsSync(sourceInd
 
 if (!existsSync(path.join(appDir, 'node_modules', 'react-scripts', 'bin', 'react-scripts.js'))) {
   console.log('[validade-zero] Instalando dependências isoladas do aplicativo...')
-  execFileSync(npm, ['ci', '--no-audit', '--no-fund'], { cwd: appDir, stdio: 'inherit' })
+  // execSync com comando fixo: funciona no Windows (npm.cmd exige shell desde o Node 20.12).
+  execSync('npm ci --no-audit --no-fund', { cwd: appDir, stdio: 'inherit' })
 }
 
 console.log('[validade-zero] Compilando React para /validade-zero/...')
-execFileSync(npm, ['run', 'build'], {
+execSync('npm run build', {
   cwd: appDir,
   stdio: 'inherit',
   env: { ...process.env, PUBLIC_URL: '/validade-zero', CI: 'true', GENERATE_SOURCEMAP: 'false' },

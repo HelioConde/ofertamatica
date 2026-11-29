@@ -1,19 +1,8 @@
-function splitPrice(value) {
-  const raw = String(value || '').trim()
-  const match = raw.match(/^(.*?)(\d+)([,\.])(\d{1,2})$/)
-  if (!match) return { raw, prefix: '', major: '', separator: '', cents: '' }
-  return {
-    raw,
-    prefix: match[1].trim(),
-    major: match[2],
-    separator: match[3],
-    cents: match[4],
-  }
-}
+import { splitPriceText } from '../../poster-engine/priceParts'
 
 export default function PriceValue({ value, className = '' }) {
-  const price = splitPrice(value)
-  if (!price.major) return <span className={`poster-price-value ${className}`.trim()}>{price.raw || '\u00a0'}</span>
+  const price = splitPriceText(value)
+  if (!price.major) return <span className={`poster-price-value ${className}`.trim()}>{price.raw || ' '}</span>
 
   return (
     <span className={`poster-price-value ${className}`.trim()}>

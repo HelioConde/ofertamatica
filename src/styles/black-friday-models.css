@@ -324,13 +324,16 @@
   border-color: #d51a23;
 }
 
-.poster-card[data-poster-theme="bf-estouro"] .ofertamatica-inner-frame::before {
-  content: "IMPERDÍVEL!";
+.poster-card[data-poster-theme="bf-estouro"] .ofertamatica-offer-ribbon::after {
+  content: "IMPERDÍVEL!" !important;
   position: absolute;
-  top: -1%;
-  left: 32%;
-  right: 32%;
-  min-height: 5%;
+  /* Pendurado na borda do cabeçalho: selo decorativo nunca atrás da descrição. */
+  top: auto !important;
+  bottom: -26%;
+  left: 30%;
+  right: 30%;
+  min-height: 34%;
+  z-index: 2;
   display: grid;
   place-items: center;
   border: .5mm solid #ffe000;
@@ -344,7 +347,7 @@
 }
 
 .poster-card[data-poster-theme="bf-estouro"] .poster-price-box::before {
-  inset: 0 -3% 2%;
+  inset: -4% -7% -4%;
   background: #ffe000;
   clip-path: polygon(3% 14%, 16% 18%, 11% 0, 30% 15%, 42% 3%, 54% 15%, 70% 0, 75% 17%, 95% 9%, 86% 37%, 100% 54%, 89% 65%, 98% 91%, 74% 84%, 66% 100%, 51% 89%, 35% 100%, 24% 85%, 2% 92%, 14% 64%, 0 50%, 14% 35%);
   filter: drop-shadow(0 1mm 0 #e51929);
@@ -353,6 +356,9 @@
 .poster-card[data-poster-theme="bf-estouro"] .poster-field-price {
   color: #09090a !important;
   -webkit-text-stroke: 0 !important;
+  /* Contorno amarelo: dígito ou "R$" que caia num recorte da estrela continua legível no fundo preto. */
+  text-shadow: .06em 0 #ffe000, -.06em 0 #ffe000, 0 .06em #ffe000, 0 -.06em #ffe000,
+    .042em .042em #ffe000, -.042em .042em #ffe000, .042em -.042em #ffe000, -.042em -.042em #ffe000 !important;
 }
 
 @media print {
@@ -483,7 +489,7 @@
 
 /* 2. Branco impacto: selo serrilhado preto, números brancos de alto contraste. */
 .poster-card[data-poster-theme="bf-eco-impacto"] .poster-price-box::before {
-  inset: 4% -1% 5% !important;
+  inset: -2% -7% -1% !important;
   border: none !important;
   border-radius: 0 !important;
   background: #080808 !important;
@@ -495,6 +501,9 @@
 }
 .poster-card[data-poster-theme="bf-eco-impacto"] .poster-price-box .poster-field-price {
   color: #fff !important;
+  /* Contorno preto: "R$" ou dígito que saia do selo continua legível no papel branco. */
+  text-shadow: .06em 0 #080808, -.06em 0 #080808, 0 .06em #080808, 0 -.06em #080808,
+    .042em .042em #080808, -.042em .042em #080808, .042em -.042em #080808, -.042em -.042em #080808 !important;
 }
 
 /* O cartaz A4 é reduzido na galeria; títulos amplos conservam a leitura

@@ -1,7 +1,9 @@
 import { withPhotoLayout } from './productPhotoLayout.js'
+import { withOfferLayout } from './offerMeta.js'
 import { getPosterGeometry } from './formatGeometry.js'
 import { effectiveMax, fitSingleLine, lineHeightMm } from './textFit.js'
 import { estimateTextMeasure } from './textMeasure.js'
+import { splitPriceText } from './priceParts.js'
 
 const CONTENT_FIELDS = ['description', 'subdescription', 'complement', 'unit']
 const GROWTH_FIELDS = ['description', 'subdescription']
@@ -215,14 +217,20 @@ function createContentLines(product, template, contentBox, measure) {
     width: copyWidth,
   }
 
+  // Gramatura acompanha a última linha secundária: "LONG NECK - 300ML", "OFERTAMATICA - 2 L".
+  // Só com a descrição, a gramatura mantém linha própria para não encolher o nome do produto.
+  const unitHost = product.unit ? ['complement', 'subdescription'].find((field) => product[field]) : null
   const sourceLines = CONTENT_FIELDS
-    .filter((field) => product[field])
-    .map((field) => ({
-      field,
-      text: product[field],
-      style: styleForContentField(field, product[field], product, template.textStyles[field]),
-      maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
-    }))
+    .filter((field) => product[field] && !(unitHost && field === 'unit'))
+    .map((field) => {
+      const text = field === unitHost ? `${product[field]} - ${product.unit}` : product[field]
+      return {
+        field,
+        text,
+        style: styleForContentField(field, text, product, template.textStyles[field]),
+        maxWidthMm: field === 'unit' ? contentBox.width : copyWidth,
+      }
+    })
 
   // Primeiro encontra o maior tamanho configurado que cabe por largura.
   let fittedLines = sourceLines.map((line) => (
@@ -268,8 +276,11 @@ function createPrice(product, template, priceBox, measure) {
   const verticalSafetyMm = 0.35
   const availableWidthMm = Math.max(style.fontMin, priceBox.width - (strokeMm * 2))
   const availableHeightMm = Math.max(style.fontMin, priceBox.height - ((strokeMm + verticalSafetyMm) * 2))
-  const [integer = '', decimal = ''] = text.split(/[,\.]/)
-  const separator = text.includes(',') ? ',' : (text.includes('.') ? '.' : '')
+  // Mesma divisão do desenho (PriceValue): "1.234,99" → inteiro "1.234", centavos "99".
+  const parts = splitPriceText(text)
+  const integer = parts.major || text
+  const decimal = parts.cents
+  const separator = parts.separator
   const priceStyle = {
     ...style,
     fontMax: Math.max(
@@ -364,6 +375,8 @@ function relativeToBox(line, box, geometry) {
 export function createPosterLayout({ product, template, format, measure = estimateTextMeasure }) {
   template = withPhotoLayout(product, template, format)
   const geometry = getPosterGeometry(format)
+  const offerLayout = withOfferLayout(product, template, geometry)
+  template = offerLayout.template
   const contentBox = toMmBox(template.contentBox, geometry)
   const priceBox = toMmBox(template.priceBox, geometry)
   const content = createContentLines(product, template, contentBox, measure)
@@ -373,6 +386,7 @@ export function createPosterLayout({ product, template, format, measure = estima
     productId: product.id,
     geometry,
     photo: template.photoBox ? { box: template.photoBox } : null,
+    offer: offerLayout.offer,
     content: { ...content, box: template.contentBox, lines: content.lines.map((line) => relativeToBox(line, contentBox, geometry)) },
     price: { ...price, box: template.priceBox, ...relativeToBox(price, priceBox, geometry) },
   }
