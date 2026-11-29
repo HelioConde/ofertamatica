@@ -2696,3 +2696,8 @@ html body .format-home-refresh .format-dialog-head-clean .format-home-intro-copy
 html body .format-home-refresh .format-trust-row span::before {
   color: #7ee2a8 !important;
 }
+@media (max-width: 500px) {
+  html body .format-home-refresh .format-dialog-head-clean .format-home-intro-copy > p {
+    font-size: 13px !important;
+  }
+}
