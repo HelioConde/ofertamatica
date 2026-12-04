@@ -401,7 +401,7 @@ function homePrintHelpSnapshot() {
     '<a href="/placas-para-padaria/">Placas para padaria</a>' +
     '<a href="/placas-sazonais/">Placas sazonais para imprimir</a> ' +
     '<a href="/cartaz-black-friday/">Modelos de cartaz Black Friday grátis</a> ' +
-    '<a href="/cartaz-de-natal/">Modelos de cartaz de Natal grátis</a>' +
+    '<a href="/cartaz-de-natal/">Placas e cartazes de Natal grátis</a>' +
     '</nav></aside></section>'
 }
 
