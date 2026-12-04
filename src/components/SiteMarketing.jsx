@@ -442,12 +442,23 @@ const BLACK_FRIDAY_STYLE_FILTERS = [
   { id: 'impacto', label: 'Alto impacto', models: ['black-friday-relampago', 'black-friday-estouro', 'relampago'] },
 ]
 
+const NATAL_STYLE_FILTERS = [
+  { id: 'todos', label: 'Todos os estilos' },
+  { id: 'simples', label: 'Simples · sem ilustração', models: ['natal-simples-vermelho', 'natal-simples-verde', 'natal-simples-creme'] },
+  { id: 'economicos', label: 'Fundo branco · econômico', models: ['natal-simples-vermelho', 'natal-simples-verde', 'natal-economico', 'natal-ceia'] },
+  { id: 'de-por', label: 'De / Por', models: ['natal-de-por'] },
+  { id: 'coloridos', label: 'Coloridos', models: ['natal', 'natal-vermelho', 'natal-verde'] },
+]
+
+const GALLERY_STYLE_FILTERS = { 'cartaz-black-friday': BLACK_FRIDAY_STYLE_FILTERS, 'cartaz-de-natal': NATAL_STYLE_FILTERS }
+
 function CuratedModelSection({ slug, onCreate }) {
   const [seasonFilter, setSeasonFilter] = useState('todos')
   const collection = curatedModelsForSlug(slug)
   if (!collection) return null
   const seasonal = slug === 'placas-sazonais'
-  const blackFriday = slug === 'cartaz-black-friday'
+  const gallery = collection.gallery
+  const styleFilters = GALLERY_STYLE_FILTERS[slug]
   const selected = collection.models.map((id) => POSTER_MODEL_PRESETS.find((item) => item.id === id)).filter(Boolean)
   const filters = seasonal ? [
     { id: 'todos', label: 'Todas as campanhas' },
@@ -455,16 +466,17 @@ function CuratedModelSection({ slug, onCreate }) {
     { id: 'halloween', label: 'Halloween' },
     { id: 'natal', label: 'Natal' },
     { id: 'outros', label: 'Outras datas' },
-  ] : blackFriday ? BLACK_FRIDAY_STYLE_FILTERS : []
+  ] : styleFilters || []
   const filtered = seasonFilter === 'todos' ? selected : selected.filter((model) => {
-    if (blackFriday) return filters.find((option) => option.id === seasonFilter)?.models?.includes(model.id)
+    if (styleFilters) return filters.find((option) => option.id === seasonFilter)?.models?.includes(model.id)
     if (!seasonal) return true
     if (seasonFilter === 'black-friday') return model.id.startsWith('black-friday') || model.id.startsWith('esquenta-black-friday')
-    if (seasonFilter === 'outros') return !model.id.startsWith('black-friday') && !['halloween', 'natal'].includes(model.id)
+    if (seasonFilter === 'outros') return !model.id.startsWith('black-friday') && !model.id.startsWith('esquenta-black-friday') && model.id !== 'halloween' && !model.id.startsWith('natal')
+    if (seasonFilter === 'natal') return model.id.startsWith('natal')
     return model.id === seasonFilter
   })
   return (
-    <section id={blackFriday ? 'modelos-black-friday' : undefined} tabIndex={blackFriday ? -1 : undefined} className="marketing-section curated-model-section" aria-label={blackFriday ? 'Escolher um dos 16 modelos Black Friday para imprimir' : 'Modelos para usar nesta página'}>
+    <section id={gallery?.anchor} tabIndex={gallery ? -1 : undefined} className="marketing-section curated-model-section" aria-label={gallery?.label || 'Modelos para usar nesta página'}>
       <div className="marketing-heading">
         <span className="marketing-kicker">EXEMPLOS EDITÁVEIS</span>
         <h2>{collection.heading}</h2>
@@ -472,7 +484,7 @@ function CuratedModelSection({ slug, onCreate }) {
       </div>
       {filters.length ? (
         <div className="seasonal-gallery-toolbar">
-          <div className="seasonal-gallery-filters" role="group" aria-label={seasonal ? 'Filtrar campanhas' : 'Filtrar modelos de Black Friday'}>
+          <div className="seasonal-gallery-filters" role="group" aria-label={seasonal ? 'Filtrar campanhas' : gallery?.filterLabel}>
             {filters.map((filter) => <button key={filter.id} type="button" aria-pressed={seasonFilter === filter.id}
               onClick={() => setSeasonFilter(filter.id)}>{filter.label}</button>)}
           </div>
@@ -1062,10 +1074,11 @@ function SeoPosterExample({ page, onCreate }) {
 
 export function SeoLanding({ page, onCreate }) {
   const isBlackFriday = page.slug === 'cartaz-black-friday'
+  const gallery = curatedModelsForSlug(page.slug)?.gallery
   return (
     <>
       <SeoHead page={{ ...page, path: '/' + page.slug }} />
-      <main id="conteudo-principal" tabIndex={-1} className={'seo-landing' + (isBlackFriday ? ' black-friday-landing' : '')}>
+      <main id="conteudo-principal" tabIndex={-1} className={'seo-landing' + (gallery ? ' campaign-gallery-landing' : '') + (isBlackFriday ? ' black-friday-landing' : '')}>
         <section className="seo-hero seo-hero-guide">
           <div>
             <a className="seo-breadcrumb" href="/">Ofertamática <span>›</span> {page.eyebrow}</a>
@@ -1073,9 +1086,9 @@ export function SeoLanding({ page, onCreate }) {
             <h1>{page.heading}</h1>
             <p>{page.lead}</p>
             <div className="seo-hero-actions">
-              {isBlackFriday ? (
+              {gallery ? (
                 <>
-                  <a className="black-friday-hero-models" href="#modelos-black-friday">Ver 16 modelos de cartaz <span aria-hidden="true">↓</span></a>
+                  <a className="black-friday-hero-models" href={'#' + gallery.anchor}>{gallery.heroLink} <span aria-hidden="true">↓</span></a>
                   <button type="button" onClick={onCreate}>Criar cartaz sem modelo</button>
                 </>
               ) : (
@@ -1091,9 +1104,9 @@ export function SeoLanding({ page, onCreate }) {
           </aside>
         </section>
 
-        {/* A página Black Friday é uma coleção para escolher, não um tutorial genérico.
+        {/* Páginas-galeria (Black Friday, Natal) são coleções para escolher, não tutoriais genéricos.
             Os cartazes reais são a primeira coisa após a apresentação da campanha. */}
-        {!isBlackFriday ? <SeoPosterExample page={page} onCreate={onCreate} /> : null}
+        {!gallery ? <SeoPosterExample page={page} onCreate={onCreate} /> : null}
         <CuratedModelSection slug={page.slug} onCreate={onCreate} />
 
         <RetailCalculator key={page.slug} slug={page.slug} />
