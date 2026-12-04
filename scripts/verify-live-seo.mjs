@@ -54,8 +54,8 @@ const checks = [
   { name: '301 cartazes atacado', url: origin + '/cartazes-para-atacado', status: 301, location: '/cartaz-atacado-varejo/' },
   { name: '301 formato quatro por folha antigo', url: origin + '/cartazes/a4-4x1', status: 301, location: '/formatos/' },
   { name: '404 antiga IA para cartazes não publicada', url: origin + '/ia-para-cartazes', status: 404 },
-  { name: 'Nova página farmácia', url: origin + '/cartazes-para-farmacia/', status: 200, contains: ['Cartazes de preço para farmácia e perfumaria', 'https://ofertamatica.com.br/cartazes-para-farmacia/'] },
-  { name: 'Nova página hortifruti', url: origin + '/placas-para-hortifruti/', status: 200, contains: ['Placas de preço para frutas, verduras e legumes', 'https://ofertamatica.com.br/placas-para-hortifruti/'] },
+  { name: 'Nova página farmácia', url: origin + '/cartazes-para-farmacia/', status: 200, contains: [SEO_PAGES.find((page) => page.slug === 'cartazes-para-farmacia').heading, 'https://ofertamatica.com.br/cartazes-para-farmacia/'] },
+  { name: 'Nova página hortifruti', url: origin + '/placas-para-hortifruti/', status: 200, contains: [SEO_PAGES.find((page) => page.slug === 'placas-para-hortifruti').heading, 'https://ofertamatica.com.br/placas-para-hortifruti/'] },
   { name: 'Página Black Friday: metadados e galeria de 16 modelos', url: origin + '/cartaz-black-friday/', status: 200, contains: [
     SEO_PAGES.find((page) => page.slug === 'cartaz-black-friday').heading,
     SEO_PAGES.find((page) => page.slug === 'cartaz-black-friday').title,
