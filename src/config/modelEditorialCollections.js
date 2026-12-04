@@ -4,14 +4,23 @@ export const CURATED_POSTER_COLLECTIONS = {
   'placas-sazonais': {
     heading: 'Modelos de placas sazonais para imprimir grátis',
     intro: 'Compare modelos Black Friday com opções econômicas de fundo branco e quatro estilos de Esquenta Black Friday, além de Halloween, Natal, verão e aniversário da loja. Veja os cabeçalhos ilustrados reais, personalize produto, unidade e preço e imprima em A4, A5 ou A3.',
-    models: ['black-friday', 'black-friday-white', 'black-friday-etiqueta', 'black-friday-de-por', 'black-friday-relampago', 'black-friday-kit', 'black-friday-premium', 'black-friday-estouro', 'black-friday-economico', 'black-friday-branco-impacto', 'esquenta-black-friday-antecipada', 'esquenta-black-friday-de-por', 'esquenta-black-friday-semana', 'esquenta-black-friday-especial', 'halloween', 'natal', 'verao', 'aniversario', 'fim-de-semana'],
+    models: ['black-friday', 'black-friday-white', 'black-friday-etiqueta', 'black-friday-de-por', 'black-friday-relampago', 'black-friday-kit', 'black-friday-premium', 'black-friday-estouro', 'black-friday-economico', 'black-friday-branco-impacto', 'esquenta-black-friday-antecipada', 'esquenta-black-friday-de-por', 'esquenta-black-friday-semana', 'esquenta-black-friday-especial', 'halloween', 'natal', 'natal-economico', 'natal-ceia', 'natal-de-por', 'natal-vermelho', 'natal-verde', 'natal-simples-vermelho', 'natal-simples-verde', 'natal-simples-creme', 'verao', 'aniversario', 'fim-de-semana'],
     note: 'Datas comemorativas não justificam valores antigos, descontos não comprovados nem condições escondidas. Todos os preços mostrados são fictícios.',
   },
   'cartaz-black-friday': {
+    // Página-galeria: os modelos aparecem logo após o topo, com atalho e âncora próprios.
+    gallery: { anchor: 'modelos-black-friday', heroLink: 'Ver 16 modelos de cartaz', staticLink: 'Ver 16 modelos de Black Friday', label: 'Escolher um dos 16 modelos Black Friday para imprimir', filterLabel: 'Filtrar modelos de Black Friday' },
     heading: '16 modelos de cartaz Black Friday para imprimir grátis',
     intro: 'Escolha a arte antes de montar a oferta. As seis primeiras opções têm fundo branco para economizar tinta, incluindo quatro modelos de Esquenta Black Friday. Há também estilos preto e amarelo, De/Por, kit e outros. As prévias usam preços fictícios: confira produto, preço anterior e condições antes de imprimir.',
     models: ['black-friday-economico', 'black-friday-branco-impacto', 'esquenta-black-friday-antecipada', 'esquenta-black-friday-de-por', 'esquenta-black-friday-semana', 'esquenta-black-friday-especial', 'black-friday', 'black-friday-white', 'black-friday-etiqueta', 'black-friday-de-por', 'black-friday-relampago', 'black-friday-kit', 'black-friday-premium', 'black-friday-estouro', 'de-por', 'relampago'],
     note: 'As versões econômicas usam fundo branco e detalhes pretos para poupar tinta. No De/Por, confirme o preço anterior que realmente foi praticado e informe condições e validade da oferta.',
+  },
+  'cartaz-de-natal': {
+    gallery: { anchor: 'modelos-natal', heroLink: 'Ver 9 modelos de cartaz de Natal', staticLink: 'Ver 9 modelos de cartaz de Natal', label: 'Escolher um dos 9 modelos de cartaz de Natal para imprimir', filterLabel: 'Filtrar modelos de Natal' },
+    heading: '9 modelos de cartaz de Natal para imprimir grátis',
+    intro: 'Escolha a arte antes de montar a oferta. Há três modelos simples, sem ilustração, com o título em uma faixa de cor; duas opções ilustradas de fundo branco para economizar tinta; um De/Por natalino e versões em creme, vermelho e verde. As prévias têm preços fictícios: confira produto, unidade e condições antes de imprimir.',
+    models: ['natal-simples-vermelho', 'natal-simples-verde', 'natal-simples-creme', 'natal-economico', 'natal-ceia', 'natal', 'natal-de-por', 'natal-vermelho', 'natal-verde'],
+    note: 'No De/Por, confirme o preço anterior que realmente foi praticado. Informe validade e condições da campanha e retire as placas quando as festas acabarem.',
   },
   'placas-para-hortifruti': {
     heading: 'Placas de hortifruti para imprimir: exemplos de modelos',
